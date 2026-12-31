@@ -2,6 +2,14 @@
 
 FastAPI backend + Streamlit frontend for a trained XGBoost churn model.
 
+## Live URLs
+
+- API: https://persevex-churn-api.onrender.com
+- API docs: https://persevex-churn-api.onrender.com/docs
+- UI: https://persevex-churn-ui.onrender.com
+
+Free Render services sleep when idle. The first request can take about 30 seconds.
+
 ## Project structure
 
 ```

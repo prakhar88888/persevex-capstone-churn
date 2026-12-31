@@ -76,6 +76,15 @@ def risk_level(prob: float) -> str:
     return "Low"
 
 
+@app.get("/")
+def root():
+    return {
+        "name": "Telco Churn Prediction API",
+        "version": "1.0.0",
+        "endpoints": ["/health", "/predict", "/docs"],
+    }
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
