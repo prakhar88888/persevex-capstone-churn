@@ -44,7 +44,7 @@ class Customer(BaseModel):
     SeniorCitizen: int = Field(ge=0, le=1)
     Partner: str
     Dependents: str
-    tenure: int = Field(ge=0)
+    tenure: int = Field(ge=0, strict=True)
     PhoneService: str
     MultipleLines: str
     InternetService: str
