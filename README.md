@@ -16,6 +16,8 @@ Free Render services sleep when idle. The first request can take about 30 second
 model/            # churn_model.pkl, preprocessor.pkl, metadata.json
 app/main.py       # FastAPI API (GET /health, POST /predict)
 frontend/app.py   # Streamlit UI
+features.py       # Shared feature code for train and API
+tests/test_api.py # API tests
 train.py          # Retrain and save model + preprocessors
 Dockerfile
 requirements.txt
@@ -54,7 +56,7 @@ set API_URL=http://localhost:8000
 
 ## API usage
 
-`POST /predict` accepts JSON with customer fields. `tenure` must be an integer (Pydantic validates).
+`POST /predict` accepts JSON with customer fields. `tenure` must be an integer (Pydantic validates). Category fields must use the allowed values listed in `/docs`.
 
 Example:
 
@@ -68,6 +70,12 @@ Response:
 
 ```json
 {"churn_prediction":1,"churn_label":"Yes","churn_probability":0.81,"risk_level":"High"}
+```
+
+## Tests
+
+```bash
+.venv/Scripts/python.exe -m unittest discover -s tests -v
 ```
 
 ## Docker

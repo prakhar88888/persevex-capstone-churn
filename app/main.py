@@ -1,34 +1,23 @@
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from features import add_features
+
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = ROOT / "model" / "churn_model.pkl"
 METADATA_PATH = ROOT / "model" / "metadata.json"
-
-SERVICE_COLS = [
-    "PhoneService",
-    "MultipleLines",
-    "InternetService",
-    "OnlineSecurity",
-    "OnlineBackup",
-    "DeviceProtection",
-    "TechSupport",
-    "StreamingTV",
-    "StreamingMovies",
-]
-
-app = FastAPI(title="Telco Churn Prediction API", version="1.0.0")
 
 model = None
 metadata = {}
 
 
-@app.on_event("startup")
 def load_artifacts():
     global model, metadata
     if not MODEL_PATH.exists():
@@ -39,24 +28,38 @@ def load_artifacts():
             metadata = json.load(f)
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    load_artifacts()
+    yield
+
+
+app = FastAPI(title="Telco Churn Prediction API", version="1.0.0", lifespan=lifespan)
+
+
 class Customer(BaseModel):
-    gender: str
+    gender: Literal["Female", "Male"]
     SeniorCitizen: int = Field(ge=0, le=1)
-    Partner: str
-    Dependents: str
+    Partner: Literal["No", "Yes"]
+    Dependents: Literal["No", "Yes"]
     tenure: int = Field(ge=0, strict=True)
-    PhoneService: str
-    MultipleLines: str
-    InternetService: str
-    OnlineSecurity: str
-    OnlineBackup: str
-    DeviceProtection: str
-    TechSupport: str
-    StreamingTV: str
-    StreamingMovies: str
-    Contract: str
-    PaperlessBilling: str
-    PaymentMethod: str
+    PhoneService: Literal["No", "Yes"]
+    MultipleLines: Literal["No", "No phone service", "Yes"]
+    InternetService: Literal["DSL", "Fiber optic", "No"]
+    OnlineSecurity: Literal["No", "No internet service", "Yes"]
+    OnlineBackup: Literal["No", "No internet service", "Yes"]
+    DeviceProtection: Literal["No", "No internet service", "Yes"]
+    TechSupport: Literal["No", "No internet service", "Yes"]
+    StreamingTV: Literal["No", "No internet service", "Yes"]
+    StreamingMovies: Literal["No", "No internet service", "Yes"]
+    Contract: Literal["Month-to-month", "One year", "Two year"]
+    PaperlessBilling: Literal["No", "Yes"]
+    PaymentMethod: Literal[
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+        "Electronic check",
+        "Mailed check",
+    ]
     MonthlyCharges: float = Field(ge=0)
     TotalCharges: float = Field(ge=0)
 
@@ -95,13 +98,9 @@ def predict(customer: Customer):
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
 
-    data = customer.model_dump()
-    data["TotalChargesPerTenure"] = data["TotalCharges"] / (data["tenure"] + 1)
-    data["ServiceCount"] = sum(1 for c in SERVICE_COLS if data.get(c) == "Yes")
-
-    feature_cols = metadata.get("all_feature_columns") or list(data.keys())
-    row = {col: data[col] for col in feature_cols}
-    df = pd.DataFrame([row])
+    df = add_features(pd.DataFrame([customer.model_dump()]))
+    feature_cols = metadata.get("all_feature_columns") or list(df.columns)
+    df = df[feature_cols]
 
     try:
         proba = float(model.predict_proba(df)[0][1])

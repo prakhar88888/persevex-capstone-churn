@@ -11,13 +11,10 @@ st.write("Fill in the customer details and click Predict.")
 
 GENDER = ["Female", "Male"]
 YES_NO = ["No", "Yes"]
-PARTNER = ["No", "Yes"]
-DEPENDENTS = ["No", "Yes"]
 MULTIPLE_LINES = ["No", "No phone service", "Yes"]
 INTERNET = ["DSL", "Fiber optic", "No"]
 SERVICE_OPTS = ["No", "No internet service", "Yes"]
 CONTRACT = ["Month-to-month", "One year", "Two year"]
-PAPERLESS = ["No", "Yes"]
 PAYMENT = [
     "Bank transfer (automatic)",
     "Credit card (automatic)",
@@ -30,8 +27,8 @@ with st.form("customer_form"):
     with col1:
         gender = st.selectbox("Gender", GENDER)
         senior = st.selectbox("Senior Citizen", [0, 1])
-        partner = st.selectbox("Partner", PARTNER)
-        dependents = st.selectbox("Dependents", DEPENDENTS)
+        partner = st.selectbox("Partner", YES_NO)
+        dependents = st.selectbox("Dependents", YES_NO)
         tenure = st.number_input("Tenure (months)", min_value=0, value=12, step=1)
         phone = st.selectbox("Phone Service", YES_NO)
         multiple = st.selectbox("Multiple Lines", MULTIPLE_LINES)
@@ -44,7 +41,7 @@ with st.form("customer_form"):
         tv = st.selectbox("Streaming TV", SERVICE_OPTS)
         movies = st.selectbox("Streaming Movies", SERVICE_OPTS)
         contract = st.selectbox("Contract", CONTRACT)
-        paperless = st.selectbox("Paperless Billing", PAPERLESS)
+        paperless = st.selectbox("Paperless Billing", YES_NO)
         payment = st.selectbox("Payment Method", PAYMENT)
         monthly = st.number_input("Monthly Charges", min_value=0.0, value=70.35, step=0.01)
         total = st.number_input("Total Charges", min_value=0.0, value=844.2, step=0.01)
@@ -74,7 +71,7 @@ if submitted:
         "TotalCharges": float(total),
     }
     try:
-        resp = requests.post(f"{API_URL}/predict", json=payload, timeout=30)
+        resp = requests.post(f"{API_URL}/predict", json=payload, timeout=90)
     except requests.RequestException as exc:
         st.error(f"Could not reach the API: {exc}")
     else:

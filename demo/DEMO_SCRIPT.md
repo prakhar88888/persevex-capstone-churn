@@ -18,6 +18,7 @@ then record.
    Point out: status 200 and body with
    `churn_label`, `churn_probability`, `risk_level`.
 3. Show the `Predict churn (invalid tenure: string)` request. Click Send.
+   The body must have `"tenure": "12"` (string, with quotes).
    Point out: status 422, because `tenure` must be an integer.
 
 ## Part 2: Frontend in the browser (about 1 minute)
